@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>담다 (DAMDA) - 차분한 일상과 챙김의 기록</title>
+  <meta name="description" content="해야 할 일과 챙길 물품들을 마음 편안하게 정리하는 미니멀 감성 체크리스트 서비스입니다.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+  <div class="ambient-glow glow-top"></div>
+  <div class="ambient-glow glow-bottom"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="logo-symbol">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 0 0-7.5 16.6L3 21l2.4-1.5A10 10 0 1 0 12 2z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">담다 <span class="brand-sub">DAMDA</span></h1>
+          <p class="brand-tagline">차분하게 덜어내고 단정하게 챙기는 하루</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Backup & Restore Dropdown Trigger -->
+        <button id="dataMenuBtn" class="action-btn" title="데이터 관리" aria-label="데이터 관리">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+            <circle cx="5" cy="12" r="1"></circle>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" class="action-btn theme-toggle" title="화면 테마 변경" aria-label="테마 전환">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" style="display:none;" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Data Menu Modal/Dropdown -->
+  <div id="dataModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>데이터 관리 & 백업</h3>
+        <button class="modal-close-btn" id="closeDataModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">작성한 할 일과 챙길 물품 데이터는 사용자의 브라우저에 안전하게 자동 저장됩니다.</p>
+        <div class="modal-action-row">
+          <button id="exportDataBtn" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+            데이터 백업 (JSON 저장)
+          </button>
+          <label class="btn btn-secondary file-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+            데이터 복원 (JSON 불러오기)
+            <input type="file" id="importFileInput" accept=".json" style="display:none;">
+          </label>
+        </div>
+        <div class="danger-zone">
+          <button id="resetAllBtn" class="btn btn-ghost danger-text">전체 초기화 (데이터 비우기)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-wrapper">
+    <!-- Today's Greeting & Progress Summary -->
+    <section class="summary-hero">
+      <div class="hero-left">
+        <div class="date-badge" id="currentDateStr">2026년 10월 3일 토요일</div>
+        <h2 class="hero-quote" id="dailyAffirmation">"조급해하지 않아도 괜찮아요. 한 가지씩 담아가요."</h2>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card" id="todoStatCard">
+          <div class="stat-header">
+            <span class="stat-label"><span class="dot dot-todo"></span>오늘의 할 일</span>
+            <span class="stat-ratio" id="todoRatio">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar progress-todo" id="todoProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="stat-card" id="carryStatCard">
+          <div class="stat-header">
+            <span class="stat-label"><span class="dot dot-carry"></span>챙길 것 체크</span>
+            <span class="stat-ratio" id="carryRatio">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar progress-carry" id="carryProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs & Presets bar -->
+    <div class="controls-bar">
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="todo" role="tab" aria-selected="true">
+          <span class="tab-indicator todo-ind"></span> 할 일 <span class="tab-count" id="tabCountTodo">0</span>
+        </button>
+        <button class="nav-tab" data-tab="carry" role="tab" aria-selected="false">
+          <span class="tab-indicator carry-ind"></span> 챙길 것 <span class="tab-count" id="tabCountCarry">0</span>
+        </button>
+      </nav>
+
+      <!-- Preset Quick Loader -->
+      <div class="preset-dropdown-wrap">
+        <button id="presetToggleBtn" class="btn btn-preset" title="자주 쓰는 챙김 물품 세트 불러오기">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+          </svg>
+          추천 챙김 보따리
+        </button>
+        <div id="presetMenu" class="preset-menu hidden">
+          <div class="preset-menu-header">상황별 추천 챙김 리스트</div>
+          <button class="preset-item" data-preset="daily">
+            <span class="preset-icon">💼</span>
+            <div>
+              <strong>매일 출근 / 등교 기본템</strong>
+              <small>지갑, 사원증, 이어폰, 휴대폰, 보조배터리, 텀블러</small>
+            </div>
+          </button>
+          <button class="preset-item" data-preset="travel">
+            <span class="preset-icon">✈️</span>
+            <div>
+              <strong>1박 2일 가벼운 여행</strong>
+              <small>신분증, 충전기, 비상약, 세면도구, 편한 옷, 우산</small>
+            </div>
+          </button>
+          <button class="preset-item" data-preset="workout">
+            <span class="preset-icon">🏋️</span>
+            <div>
+              <strong>운동 & 헬스장 챙김</strong>
+              <small>운동화, 텀블러, 스트랩, 수건, 갈아입을 양말</small>
+            </div>
+          </button>
+          <button class="preset-item" data-preset="cafe">
+            <span class="preset-icon">☕</span>
+            <div>
+              <strong>카페 작업 & 카공</strong>
+              <small>노트북, C타입 충전기, 마우스, 메모장, 볼펜</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Add Input Section -->
+    <section class="input-card">
+      <form id="itemForm" autocomplete="off">
+        <div class="input-main-row">
+          <div class="input-field-wrap">
+            <span class="input-target-tag is-todo" id="inputTargetTag">✏️ 할 일</span>
+            <input 
+              type="text" 
+              id="itemTitleInput" 
+              placeholder="무엇을 담아둘까요? (예: 서류 검토하기, 산책 다녀오기)" 
+              required
+              autofocus
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary submit-btn" id="addBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>담기</span>
+          </button>
+        </div>
+
+        <!-- Required Details & Options -->
+        <div class="input-meta-bar">
+          <div class="meta-options">
+            <!-- Category Tag -->
+            <div class="meta-item">
+              <label for="categorySelect">카테고리 <span class="required-star">*</span></label>
+              <select id="categorySelect" required>
+                <option value="" disabled selected>선택</option>
+                <option value="daily">☕ 일상</option>
+                <option value="work">💼 업무·공부</option>
+                <option value="outing">🚶 외출·이동</option>
+                <option value="health">🌿 건강·운동</option>
+                <option value="shopping">🛒 구매·쇼핑</option>
+                <option value="other">📝 기타</option>
+              </select>
+            </div>
+
+            <!-- Priority -->
+            <div class="meta-item">
+              <label for="prioritySelect">우선순위 <span class="required-star">*</span></label>
+              <select id="prioritySelect" required>
+                <option value="" disabled selected>선택</option>
+                <option value="important">⭐️ 중요</option>
+                <option value="normal">보통</option>
+                <option value="relax">🌿 여유</option>
+              </select>
+            </div>
+
+            <!-- Due Date (Required) -->
+            <div class="meta-item" id="dueDateWrap">
+              <label for="dueDateInput">기한/날짜 <span class="required-star">*</span></label>
+              <input type="date" id="dueDateInput" required>
+            </div>
+
+            <!-- Memo toggle -->
+            <button type="button" id="toggleMemoBtn" class="meta-chip-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              <span>상세 메모 (선택)</span>
+            </button>
+          </div>
+
+          <!-- Sub-items helper row for Carry items (큰 틀 안의 세부 물품) -->
+          <div id="subItemsFieldWrap" class="sub-items-input-wrap hidden">
+            <div class="sub-items-input-header">
+              <label for="subItemsInput">
+                <span class="sub-label-icon">📦</span> 안에서 챙길 세부 물품들 <span class="input-hint">(쉼표로 구분하여 여러 개를 한 번에 등록: 축구화, 유니폼, 신가드)</span>
+              </label>
+            </div>
+            <input 
+              type="text" 
+              id="subItemsInput" 
+              class="sub-items-input" 
+              placeholder="예: 축구화, 유니폼, 신가드 (비워두시면 단일 물품으로 생성됩니다)"
+            >
+          </div>
+
+          <div id="memoField" class="memo-field-wrap hidden">
+            <textarea id="memoInput" rows="2" placeholder="준비할 때 참고할 추가 메모나 세부사항을 적어두세요 (선택사항)"></textarea>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filter & Toolbar -->
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="searchInput" placeholder="검색 또는 필터...">
+          <button id="clearSearchBtn" class="search-clear hidden">&times;</button>
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">전체</button>
+          <button class="filter-pill" data-filter="active">진행중</button>
+          <button class="filter-pill" data-filter="completed">완료됨</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- Toggle All Sub-items in Carry Tab -->
+        <button id="toggleAllSubItemsBtn" class="tool-btn hidden" title="모든 꾸러미 세부 물품 한 번에 접기/펼치기">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="7 13 12 18 17 13"></polyline>
+            <polyline points="7 6 12 11 17 6"></polyline>
+          </svg>
+          <span id="toggleAllSubItemsText">모두 접기</span>
+        </button>
+
+        <!-- Quick Carry Reset Button -->
+        <button id="resetCarryChecksBtn" class="tool-btn hidden" title="외출할 때 다시 점검할 수 있도록 챙길 것 체크만 일괄 해제합니다">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          챙길 것 다시점검 (체크 비우기)
+        </button>
+
+        <!-- Clean Completed Button (Todo Tab) -->
+        <button id="cleanCompletedTodoBtn" class="tool-btn" title="완료된 할 일 정리">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>완료 정리</span>
+        </button>
+
+        <!-- Clean Completed Button (Carry Tab) -->
+        <button id="cleanCompletedCarryBtn" class="tool-btn hidden" title="완료된 챙길 것 정리">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>완료 정리</span>
+        </button>
+
+        <!-- Trash Trigger Button (휴지통) -->
+        <button id="trashBtn" class="tool-btn trash-tool-btn" title="휴지통 (삭제된 항목 모아보기)" aria-label="휴지통 열기">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+          <span class="trash-btn-text">휴지통</span>
+          <span id="trashCountBadge" class="trash-count-badge hidden">0</span>
+        </button>
+
+        <!-- Sort Select -->
+        <select id="sortSelect" class="sort-select" title="정렬 기준">
+          <option value="priority-desc" selected>우선순위 높은순 (기본)</option>
+          <option value="created-desc">최신 등록순</option>
+          <option value="due-asc">마감일 빠른순</option>
+          <option value="title-asc">가나다순</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Main Lists Content (Dual columns or Unified depending on screen/tab) -->
+    <div class="lists-container" id="listsContainer">
+      <!-- Section: 할 일 (To-Do) -->
+      <section class="list-section" id="todoSection">
+        <ul class="items-list" id="todoList" aria-label="할 일 목록">
+          <!-- Dynamic Items inserted here -->
+        </ul>
+        <div class="empty-state hidden" id="todoEmpty">
+          <div class="empty-icon">🍃</div>
+          <p class="empty-title">남은 할 일이 없습니다</p>
+          <p class="empty-sub">가벼운 마음으로 휴식을 취하거나 새로운 계획을 담아보세요.</p>
+        </div>
+      </section>
+
+      <!-- Section: 챙길 것 (Carry Items) -->
+      <section class="list-section" id="carrySection">
+        <ul class="items-list" id="carryList" aria-label="챙길 것 목록">
+          <!-- Dynamic Items inserted here -->
+        </ul>
+        <div class="empty-state hidden" id="carryEmpty">
+          <div class="empty-icon">🎒</div>
+          <p class="empty-title">챙길 물품 목록이 비어있습니다</p>
+          <p class="empty-sub">'추천 챙김 보따리'를 누르거나 외출할 물품을 담아두세요.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Recommendations & Smart Advice Footer Section -->
+    <section class="feature-suggestions-card">
+      <div class="suggestions-header">
+        <div class="sparkle-icon">✨</div>
+        <div>
+          <h3>사용자님을 위한 맞춤 기능 추천</h3>
+          <p>사용하시면서 더 필요하신 기능이 있다면 편하게 말씀해 주세요. 언제든 즉시 확장해 드릴 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="suggestions-grid">
+        <div class="suggestion-pill">
+          <span class="sugg-badge">추천 1</span>
+          <strong>실시간 날씨 연동 챙김 알림</strong>
+          <p>오늘 비 예보가 있을 시 '우산 챙기기', 미세먼지 심한 날 '마스크'를 스마트하게 자동 제안합니다.</p>
+        </div>
+        <div class="suggestion-pill">
+          <span class="sugg-badge">추천 2</span>
+          <strong>나만의 커스텀 챙김 보따리 생성</strong>
+          <p>'도서관 가기', '아이와 외출' 등 나만의 단골 소지품 팩을 자유롭게 만들고 저장할 수 있습니다.</p>
+        </div>
+        <div class="suggestion-pill">
+          <span class="sugg-badge">추천 3</span>
+          <strong>반복 루틴(요일별 자동 리셋)</strong>
+          <p>평일 출근용, 주말 외출용 등 요일에 따라 자동으로 체크리스트를 초기화하여 매일 다시 쓸 수 있습니다.</p>
+        </div>
+        <div class="suggestion-pill">
+          <span class="sugg-badge">추천 4</span>
+          <strong>가방/소지품 공간별 분류</strong>
+          <p>외투 주머니, 백팩 앞주머니, 메인 수납칸 등으로 나누어 정리할 수 있는 수납 위치별 정리 기능입니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Item Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>항목 수정</h3>
+        <button class="modal-close-btn" id="closeEditModal">&times;</button>
+      </div>
+      <form id="editForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editTitleInput">내용</label>
+            <input type="text" id="editTitleInput" class="form-input" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="editTypeSelect">유형</label>
+              <select id="editTypeSelect" class="form-select">
+                <option value="todo">할 일</option>
+                <option value="carry">챙길 것</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="editCategorySelect">카테고리</label>
+              <select id="editCategorySelect" class="form-select" required>
+                <option value="daily">☕ 일상</option>
+                <option value="work">💼 업무·공부</option>
+                <option value="outing">🚶 외출·이동</option>
+                <option value="health">🌿 건강·운동</option>
+                <option value="shopping">🛒 구매·쇼핑</option>
+                <option value="other">📝 기타</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="editPrioritySelect">우선순위</label>
+              <select id="editPrioritySelect" class="form-select" required>
+                <option value="important">⭐️ 중요</option>
+                <option value="normal">보통</option>
+                <option value="relax">🌿 여유</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editDueDateInput">기한/날짜</label>
+            <input type="date" id="editDueDateInput" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="editMemoInput">상세 메모</label>
+            <textarea id="editMemoInput" class="form-textarea" rows="3" placeholder="메모를 입력하세요..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelEditBtn">취소</button>
+          <button type="submit" class="btn btn-primary">변경사항 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trash Modal -->
+  <div id="trashModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+    <div class="modal-card trash-modal-card">
+      <div class="modal-header trash-modal-header">
+        <div class="trash-header-info">
+          <span class="trash-header-icon">🗑️</span>
+          <div>
+            <h3 id="trashModalTitle">휴지통</h3>
+            <p class="modal-subtitle">삭제된 항목을 확인하고 복원하거나 정리할 수 있습니다.</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="closeTrashModal" title="닫기" aria-label="닫기">&times;</button>
+      </div>
+
+      <div class="trash-modal-toolbar">
+        <div class="trash-summary-count" id="trashSummaryText">보관 중인 항목 0개</div>
+        <button type="button" id="emptyTrashBtn" class="btn btn-sm btn-danger-soft" title="휴지통의 모든 항목 영구 삭제">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          휴지통 비우기
+        </button>
+      </div>
+
+      <div class="modal-body trash-modal-body">
+        <ul id="trashList" class="trash-items-list" aria-label="삭제된 항목 목록">
+          <!-- Dynamically inserted trash items -->
+        </ul>
+        <div id="trashEmpty" class="empty-state hidden">
+          <div class="empty-icon">🗑️</div>
+          <p class="empty-title">휴지통이 비어 있습니다</p>
+          <p class="empty-sub">삭제된 할 일이나 챙길 물품이 여기에 안전하게 보관됩니다.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer trash-modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeTrashModalBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">
+    <div class="toast-content" id="toastMessage">안내 메시지</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
